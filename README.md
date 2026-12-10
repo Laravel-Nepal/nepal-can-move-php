@@ -352,6 +352,10 @@ Aligned with the NCM API documentation dated 2026-05-27.
 | `setWebhookUrl()` / `removeWebhookUrl()` | `POST /v2/vendor/webhook` |
 | `testWebhookUrl()` | `POST /v2/vendor/webhook/test` |
 
+## AI Agent Support
+
+The package ships a [Laravel Boost](https://laravel.com/docs/boost) skill at `resources/boost/skills/nepal-can-move-development/SKILL.md`. When Boost is installed in an app that requires this package, `php artisan boost:install` offers the skill, and the agent then gets the endpoint map, DTO shapes, enum mappings and the integration gotchas without loading the whole README.
+
 ## Contributing
 
 Contributions are welcome! Please create a pull request or open an issue if you find any bugs or have feature requests.

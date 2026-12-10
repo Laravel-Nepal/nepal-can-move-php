@@ -31,3 +31,21 @@ it('returns label data for a single order', function () {
         'cod_charge' => '1500.00',
     ])->and($mock->getLastRequest()?->getUri()->getPath())->toBe('/api/v2/vendor/order/label/346844');
 });
+
+it('returns label data for multiple orders and reports missing ids', function () {
+    $ncm = ncmMock([
+        new Response(200, [], json_encode([
+            'labels' => [labelPayload(346844), labelPayload(346845)],
+            'not_found' => [99999],
+        ], JSON_THROW_ON_ERROR)),
+    ], $mock);
+
+    $response = $ncm->getOrderLabels([346844, 346845, 99999]);
+
+    expect($response['labels'])->toHaveCount(2)
+        ->and($response['not_found'])->toBe([99999])
+        ->and($mock->getLastRequest()?->getMethod())->toBe('POST');
+
+    expect(json_decode((string) $mock->getLastRequest()?->getBody(), true))
+        ->toBe(['ids' => [346844, 346845, 99999]]);
+});

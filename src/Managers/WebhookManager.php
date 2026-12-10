@@ -41,14 +41,18 @@ trait WebhookManager
      */
     public function testWebhookUrl(string $url): bool
     {
-        /** @var StatusEventData $response */
+        /** @var array{'success'?: bool, 'status_code'?: int} $response */
         $response = $this->client->post('/v2/vendor/webhook/test', [
             'webhook_url' => $url,
         ]);
 
-        $orderId = (string) ($response['order_id'] ?? '');
+        if (($response['success'] ?? false) !== true) {
+            return false;
+        }
 
-        return trim($orderId) !== '';
+        $statusCode = $response['status_code'] ?? null;
+
+        return is_int($statusCode) ? $statusCode >= 200 && $statusCode <= 299 : true;
     }
 
     /**

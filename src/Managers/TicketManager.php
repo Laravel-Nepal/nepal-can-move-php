@@ -65,4 +65,36 @@ trait TicketManager
 
         return true;
     }
+
+    /**
+     * Fetch a ticket with its vendor visible responses.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function getTicketDetail(int $ticketId): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->get('/v1/tickets/'.$ticketId.'/detail');
+
+        return $response;
+    }
+
+    /**
+     * Add a vendor response to a ticket. A closed ticket is reopened by the API.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function respondToTicket(int $ticketId, string $message): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->post('/v1/vendor/tickets/'.$ticketId.'/response', [
+            'message' => $message,
+        ]);
+
+        return $response;
+    }
 }

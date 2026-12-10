@@ -242,4 +242,19 @@ trait OrderManager
 
         return true;
     }
+
+    /**
+     * Fetch the label data of a single order.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function getOrderLabel(int $orderId): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->get('/v2/vendor/order/label/'.$orderId);
+
+        return $response;
+    }
 }

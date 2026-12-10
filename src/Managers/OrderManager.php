@@ -242,4 +242,40 @@ trait OrderManager
 
         return true;
     }
+
+    /**
+     * Fetch the label data of a single order.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function getOrderLabel(int $orderId): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->get('/v2/vendor/order/label/'.$orderId);
+
+        return $response;
+    }
+
+    /**
+     * Fetch label data for multiple orders.
+     *
+     * Labels are not guaranteed to be in request order; match by orderid.
+     * IDs belonging to another vendor are returned in not_found.
+     *
+     * @param  array<int>  $ids
+     * @return array{labels: array<int, array<string, mixed>>, not_found: array<int>}
+     *
+     * @throws NCMException
+     */
+    public function getOrderLabels(array $ids): array
+    {
+        /** @var array{labels: array<int, array<string, mixed>>, not_found: array<int>} $response */
+        $response = $this->client->post('/v2/vendor/order/label/', [
+            'ids' => $ids,
+        ]);
+
+        return $response;
+    }
 }

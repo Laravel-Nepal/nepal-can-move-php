@@ -12,14 +12,22 @@ trait TicketManager
     /**
      * Create a general support ticket.
      *
+     * @param  string|null  $branch  Pickup branch name, required when the ticket type is Pickup.
+     *
      * @throws NCMException
      */
-    public function createSupportTicket(TicketType $ticketType, string $message): bool
+    public function createSupportTicket(TicketType $ticketType, string $message, ?string $branch = null): bool
     {
-        $this->client->post('/v2/vendor/ticket/create', [
+        $payload = [
             'ticket_type' => $ticketType->value,
             'message' => $message,
-        ]);
+        ];
+
+        if ($branch !== null) {
+            $payload['branch'] = $branch;
+        }
+
+        $this->client->post('/v2/vendor/ticket/create', $payload);
 
         return true;
     }

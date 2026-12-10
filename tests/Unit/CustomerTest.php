@@ -28,3 +28,30 @@ it('returns a paginated customer list', function () {
 
     expect($query)->toEqual(['name' => 'John', 'phone' => '9841', 'page' => '1', 'page_size' => '25']);
 });
+
+it('returns a customer with its order history', function () {
+    $ncm = ncmMock([
+        new Response(200, [], json_encode([
+            'id' => 109523,
+            'name' => 'John Doe',
+            'phone' => '9841234567',
+            'email' => 'john@example.com',
+            'orders' => [
+                [
+                    'orderid' => 74821,
+                    'created_date' => '2026-04-15T10:30:00+05:45',
+                    'cod_charge' => '1500.00',
+                    'delivery_charge' => '150.00',
+                    'last_delivery_status' => 'Delivered',
+                ],
+            ],
+        ], JSON_THROW_ON_ERROR)),
+    ], $mock);
+
+    $customer = $ncm->getCustomerDetail(109523);
+
+    expect($customer)->toBeInstanceOf(Customer::class)
+        ->and($customer->email)->toBe('john@example.com')
+        ->and($customer->orders)->toHaveCount(1)
+        ->and($mock->getLastRequest()?->getUri()->getPath())->toBe('/api/v2/vendor/customers/109523/detail');
+});

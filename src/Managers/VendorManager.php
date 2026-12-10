@@ -84,4 +84,17 @@ trait VendorManager
             ->map(fn (array $customer): Customer => new Customer($customer, $this))
             ->values();
     }
+
+    /**
+     * Fetch a customer profile with its order history.
+     *
+     * @throws NCMException
+     */
+    public function getCustomerDetail(int $customerId): Customer
+    {
+        /** @var CustomerData $response */
+        $response = $this->client->get('/v2/vendor/customers/'.$customerId.'/detail');
+
+        return new Customer($response, $this);
+    }
 }

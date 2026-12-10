@@ -1,6 +1,6 @@
 # Endpoint Map
 
-All helpers are reachable through `LaravelNepal\NCM\Facades\NCM` or `app(NCM::class)`. Every call throws `NCMException` on a non 2xx response, except `addOrderComment()`, `getOrdersComments()` and `testWebhookUrl()`, which report failure through their return value. Payloads are documented against the NCM API documentation dated 2026-05-27.
+All helpers are reachable through `LaravelNepal\NCM\Facades\NCM` or `app(NCM::class)`. Every call throws `NCMException` on a non 2xx response, with three exceptions: `addOrderComment()` returns `false` instead of throwing, `getOrdersComments()` returns an empty collection when the API answers with a `detail` field, and `testWebhookUrl()` returns `false` when your own endpoint is unreachable or answers non 2xx. Payloads are documented against the NCM API documentation dated 2026-05-27.
 
 ## Branches and rates
 

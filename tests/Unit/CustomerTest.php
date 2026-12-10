@@ -55,3 +55,25 @@ it('returns a customer with its order history', function () {
         ->and($customer->orders)->toHaveCount(1)
         ->and($mock->getLastRequest()?->getUri()->getPath())->toBe('/api/v2/vendor/customers/109523/detail');
 });
+
+it('returns delivery rating stats for a phone number', function () {
+    $ncm = ncmMock([
+        new Response(200, [], json_encode([
+            'phone' => '9841234567',
+            'total_orders' => 18,
+            'total_delivered' => 15,
+            'total_returned' => 3,
+        ], JSON_THROW_ON_ERROR)),
+    ], $mock);
+
+    $ratings = $ncm->getCustomerRatings('9841234567');
+
+    parse_str($mock->getLastRequest()?->getUri()->getQuery() ?? '', $query);
+
+    expect($ratings)->toBe([
+        'phone' => '9841234567',
+        'total_orders' => 18,
+        'total_delivered' => 15,
+        'total_returned' => 3,
+    ])->and($query)->toBe(['phone' => '9841234567']);
+});

@@ -37,3 +37,28 @@ it('returns the ticket detail', function () {
         ->and($detail['ticket']['branch'])->toBe('BUTWAL')
         ->and($mock->getLastRequest()?->getUri()->getPath())->toBe('/api/v1/tickets/2639/detail');
 });
+
+it('sends a vendor response to a ticket', function () {
+    $ncm = ncmMock([
+        new Response(201, [], json_encode([
+            'success' => true,
+            'ticket_id' => 2639,
+            'response' => [
+                'id' => 902,
+                'message' => 'Please check this update from vendor side.',
+                'added_on' => '2026-04-09T12:35:10+05:45',
+                'vendor_display' => true,
+                'added_by' => ['id' => 629, 'name' => 'Vendor NCM'],
+            ],
+        ], JSON_THROW_ON_ERROR)),
+    ], $mock);
+
+    $response = $ncm->respondToTicket(2639, 'Please check this update from vendor side.');
+
+    expect($response['ticket_id'])->toBe(2639)
+        ->and($response['response']['vendor_display'])->toBeTrue()
+        ->and($mock->getLastRequest()?->getUri()->getPath())->toBe('/api/v1/vendor/tickets/2639/response');
+
+    expect(json_decode((string) $mock->getLastRequest()?->getBody(), true))
+        ->toBe(['message' => 'Please check this update from vendor side.']);
+});

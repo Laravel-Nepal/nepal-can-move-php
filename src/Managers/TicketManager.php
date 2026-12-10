@@ -80,4 +80,21 @@ trait TicketManager
 
         return $response;
     }
+
+    /**
+     * Add a vendor response to a ticket. A closed ticket is reopened by the API.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function respondToTicket(int $ticketId, string $message): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->post('/v1/vendor/tickets/'.$ticketId.'/response', [
+            'message' => $message,
+        ]);
+
+        return $response;
+    }
 }

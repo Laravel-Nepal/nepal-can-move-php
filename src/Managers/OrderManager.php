@@ -138,12 +138,19 @@ trait OrderManager
      */
     public function getOrderComments(int $id): Collection
     {
-        /** @var array<CommentData> $response */
+        /** @var array<int|string, mixed> $response */
         $response = $this->client->get('/v1/order/comment', [
             'id' => $id,
         ]);
 
-        return collect($response)->map(fn (array $comment): Comment => new Comment($comment, $this));
+        if (isset($response['detail'])) {
+            return collect();
+        }
+
+        /** @var array<int, CommentData> $rows */
+        $rows = $response;
+
+        return collect($rows)->map(fn (array $comment): Comment => new Comment($comment, $this));
     }
 
     /**
@@ -241,5 +248,41 @@ trait OrderManager
         $this->client->post('/v2/vendor/order/redirect', $redirectOrderRequest->toArray());
 
         return true;
+    }
+
+    /**
+     * Fetch the label data of a single order.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function getOrderLabel(int $orderId): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->get('/v2/vendor/order/label/'.$orderId);
+
+        return $response;
+    }
+
+    /**
+     * Fetch label data for multiple orders.
+     *
+     * Labels are not guaranteed to be in request order; match by orderid.
+     * IDs belonging to another vendor are returned in not_found.
+     *
+     * @param  array<int>  $ids
+     * @return array{labels: array<int, array<string, mixed>>, not_found: array<int>}
+     *
+     * @throws NCMException
+     */
+    public function getOrderLabels(array $ids): array
+    {
+        /** @var array{labels: array<int, array<string, mixed>>, not_found: array<int>} $response */
+        $response = $this->client->post('/v2/vendor/order/label/', [
+            'ids' => $ids,
+        ]);
+
+        return $response;
     }
 }

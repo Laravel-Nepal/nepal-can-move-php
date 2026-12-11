@@ -12,14 +12,22 @@ trait TicketManager
     /**
      * Create a general support ticket.
      *
+     * @param  string|null  $branch  Pickup branch name, required when the ticket type is Pickup.
+     *
      * @throws NCMException
      */
-    public function createSupportTicket(TicketType $ticketType, string $message): bool
+    public function createSupportTicket(TicketType $ticketType, string $message, ?string $branch = null): bool
     {
-        $this->client->post('/v2/vendor/ticket/create', [
+        $payload = [
             'ticket_type' => $ticketType->value,
             'message' => $message,
-        ]);
+        ];
+
+        if ($branch !== null) {
+            $payload['branch'] = $branch;
+        }
+
+        $this->client->post('/v2/vendor/ticket/create/new', $payload);
 
         return true;
     }
@@ -56,5 +64,37 @@ trait TicketManager
         $this->client->post('/v2/vendor/ticket/close/'.$ticketId);
 
         return true;
+    }
+
+    /**
+     * Fetch a ticket with its vendor visible responses.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function getTicketDetail(int $ticketId): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->get('/v1/tickets/'.$ticketId.'/detail');
+
+        return $response;
+    }
+
+    /**
+     * Add a vendor response to a ticket. A closed ticket is reopened by the API.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NCMException
+     */
+    public function respondToTicket(int $ticketId, string $message): array
+    {
+        /** @var array<string, mixed> $response */
+        $response = $this->client->post('/v1/vendor/tickets/'.$ticketId.'/response', [
+            'message' => $message,
+        ]);
+
+        return $response;
     }
 }

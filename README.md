@@ -74,6 +74,39 @@ $charge = NCM::getDeliveryCharge(
 );
 ```
 
+### Vendor Directory
+
+Only the branches assigned to your vendor account can be used as pickup branches:
+
+```php
+$pickupBranches = NCM::getAssignedBranches(); // Collection<int, string>, e.g. ['KATHMANDU', 'POKHARA']
+
+$staffs = NCM::getStaffs('ram', page: 1, pageSize: 10);
+
+foreach ($staffs as $staff) {
+    echo $staff->name.' - '.$staff->phone;
+}
+```
+
+Both paginated lists (`getStaffs`, `getCustomers`) accept `page` and `pageSize`; the pagination counters from the API are not exposed, so request the next page explicitly.
+
+### Customers
+
+```php
+$customers = NCM::getCustomers(name: 'Achyut', page: 1);
+
+$customer = NCM::getCustomerDetail($customers->first()->id);
+echo $customer->address;
+
+foreach ($customer->orders as $order) {
+    echo $order['orderid'].' - '.$order['last_delivery_status'];
+}
+
+// Delivery performance of a phone number across the whole NCM network
+$ratings = NCM::getCustomerRatings('9800000000');
+echo $ratings['total_delivered'].' of '.$ratings['total_orders'].' delivered';
+```
+
 ### Creating an Order
 
 Use the `CreateOrderRequest` DTO to ensure all required fields are present.
@@ -136,6 +169,19 @@ $order->addComment('Customer requested evening delivery.');
 $comments = $order->comments();
 ```
 
+#### Labels
+
+```php
+$label = NCM::getOrderLabel($order->id);
+
+$labels = NCM::getOrderLabels([$order->id, 99999]);
+
+$labels['labels'];    // label data for the IDs that belong to you
+$labels['not_found']; // [99999], also contains other vendors' orders
+```
+
+Labels are not guaranteed to arrive in request order; match on `orderid`. Keep batches at or below 100 IDs.
+
 #### Return & Exchange
 
 ```php
@@ -175,6 +221,31 @@ NCM::createSupportTicket(
 );
 ```
 
+`Pickup` tickets require the branch handling the pickup, and it must be one of your assigned pickup branches:
+
+```php
+NCM::createSupportTicket(
+    TicketType::Pickup,
+    'No. of Packets: 5, Address: Baneshwor',
+    branch: 'TINKUNE'
+);
+```
+
+#### Ticket Detail & Replies
+
+```php
+$detail = NCM::getTicketDetail($ticketId);
+
+echo $detail['ticket']['ticket_type'];
+echo $detail['ticket']['branch'];
+
+NCM::respondToTicket($ticketId, 'Please check this update from vendor side.');
+
+NCM::closeTicket($ticketId);
+```
+
+Replies are marked vendor visible, and a closed ticket is reopened automatically when you reply.
+
 #### COD Transfer Request
 
 ```php
@@ -203,6 +274,8 @@ $ncm->testWebhookUrl('https://your-app.com/api/ncm/webhook');
 // Disable webhooks
 $ncm->removeWebhookUrl();
 ```
+
+`testWebhookUrl()` returns `true` only when NCM reached your endpoint and it answered with a 2xx status.
 
 ### Handling Webhook Payloads
 
@@ -243,6 +316,43 @@ try {
     return back()->withErrors($e->getMessage());
 }
 ```
+
+## Supported Endpoints
+
+Aligned with the NCM API documentation dated 2026-05-27.
+
+| SDK helper | Endpoint |
+| --- | --- |
+| `getBranches()` | `GET /v2/branches` |
+| `getDeliveryCharge()` | `GET /v1/shipping-rate` |
+| `getAssignedBranches()` | `GET /v2/vendor/assigned-branches` |
+| `getStaffs()` | `GET /v2/vendor/staffs` |
+| `getCustomers()` | `GET /v2/vendor/customers` |
+| `getCustomerDetail()` | `GET /v2/vendor/customers/{id}/detail` |
+| `getCustomerRatings()` | `GET /v2/vendor/ratings` |
+| `createOrder()` | `POST /v1/order/create` |
+| `getOrder()` | `GET /v1/order` |
+| `getOrderStatusHistory()` / `getOrderStatus()` | `GET /v1/order/status` |
+| `getOrdersStatuses()` | `POST /v1/orders/statuses` |
+| `getOrderComments()` | `GET /v1/order/comment` |
+| `getOrdersComments()` | `GET /v1/order/getbulkcomments` |
+| `addOrderComment()` | `POST /v1/comment` |
+| `returnOrder()` | `POST /v2/vendor/order/return` |
+| `exchangeOrder()` | `POST /v2/vendor/order/exchange-create` |
+| `redirectOrder()` | `POST /v2/vendor/order/redirect` |
+| `getOrderLabel()` | `GET /v2/vendor/order/label/{order_id}` |
+| `getOrderLabels()` | `POST /v2/vendor/order/label/` |
+| `createSupportTicket()` | `POST /v2/vendor/ticket/create/new` |
+| `createCODTransferTicket()` | `POST /v2/vendor/ticket/cod/create` |
+| `closeTicket()` | `POST /v2/vendor/ticket/close/{id}` |
+| `getTicketDetail()` | `GET /v1/tickets/{id}/detail` |
+| `respondToTicket()` | `POST /v1/vendor/tickets/{id}/response` |
+| `setWebhookUrl()` / `removeWebhookUrl()` | `POST /v2/vendor/webhook` |
+| `testWebhookUrl()` | `POST /v2/vendor/webhook/test` |
+
+## AI Agent Support
+
+The package ships a [Laravel Boost](https://laravel.com/docs/boost) skill at `resources/boost/skills/nepal-can-move-development/SKILL.md`. When Boost is installed in an app that requires this package, `php artisan boost:install` offers the skill, and the agent then gets the endpoint map, DTO shapes, enum mappings and the integration gotchas without loading the whole README.
 
 ## Contributing
 

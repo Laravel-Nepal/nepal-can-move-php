@@ -19,6 +19,9 @@ use Illuminate\Support\Carbon;
  */
 final class Comment extends BaseData
 {
+    /**
+     * The unique ID of the comment.
+     */
     public int $id;
 
     public int $orderid;
@@ -31,7 +34,7 @@ final class Comment extends BaseData
 
     protected function fromResponse(array $response): void
     {
-        $this->id = $response['pk'];
+        $this->id = (int) $response['pk'];
         $this->orderid = $response['orderid'];
         $this->comments = $response['comments'];
         $this->addedBy = $response['addedBy'];

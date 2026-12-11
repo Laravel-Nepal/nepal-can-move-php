@@ -19,6 +19,8 @@ it('sends the branch when creating a pickup ticket', function () {
         'message' => 'No. of Packets: 5',
         'branch' => 'TINKUNE',
     ]);
+
+    expect($mock->getLastRequest()?->getUri()->getPath())->toBe('/api/v2/vendor/ticket/create/new');
 });
 
 it('omits the branch for non pickup tickets', function () {

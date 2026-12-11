@@ -138,12 +138,19 @@ trait OrderManager
      */
     public function getOrderComments(int $id): Collection
     {
-        /** @var array<CommentData> $response */
+        /** @var array<int|string, mixed> $response */
         $response = $this->client->get('/v1/order/comment', [
             'id' => $id,
         ]);
 
-        return collect($response)->map(fn (array $comment): Comment => new Comment($comment, $this));
+        if (isset($response['detail'])) {
+            return collect();
+        }
+
+        /** @var array<int, CommentData> $rows */
+        $rows = $response;
+
+        return collect($rows)->map(fn (array $comment): Comment => new Comment($comment, $this));
     }
 
     /**

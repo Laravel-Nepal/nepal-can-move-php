@@ -27,7 +27,7 @@ trait TicketManager
             $payload['branch'] = $branch;
         }
 
-        $this->client->post('/v2/vendor/ticket/create', $payload);
+        $this->client->post('/v2/vendor/ticket/create/new', $payload);
 
         return true;
     }

@@ -101,13 +101,13 @@ trait VendorManager
     /**
      * Fetch delivery performance stats for a customer phone number.
      *
-     * @return array{phone: string, total_orders: int, total_delivered: int, total_returned: int}
+     * @return array{phone: string, total_orders: int, total_delivered: int, total_returned: int, last_update: string|null}
      *
      * @throws NCMException
      */
     public function getCustomerRatings(string $phone): array
     {
-        /** @var array{phone: string, total_orders: int, total_delivered: int, total_returned: int} $response */
+        /** @var array{phone: string, total_orders: int, total_delivered: int, total_returned: int, last_update: string|null} $response */
         $response = $this->client->get('/v2/vendor/ratings', [
             'phone' => $phone,
         ]);

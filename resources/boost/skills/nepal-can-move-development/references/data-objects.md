@@ -9,9 +9,9 @@ DTOs extend `LaravelNepal\NCM\Data\BaseData` and are built from the raw API arra
 | `Branch` | `id`, `code`, `name`, `coordinates` (`latitude`, `longitude`), `address`, `surcharge`, `phone`, `phone2`, `branchType`, `areasCovered`, `provinceName`, `districtName` |
 | `Order` | `id`, `weight`, `deliveryCharge`, `deliveryType`, `codCharge`, `active`, `deliveryDate`; methods `statusHistory()`, `status()`, `comments()`, `addComment()`, `return()`, `exchange()`, `redirect()` |
 | `OrderStatus` | `orderId`, `status` (`OrderStatus` enum), `addedTime`, `vendorReturn` |
-| `Comment` | `id` (nullable), `orderid`, `comments`, `addedBy`, `addedTime` |
+| `Comment` | `id` (from `pk`), `orderid`, `comments`, `addedBy`, `addedTime` |
 | `Customer` | `id`, `name`, `phone`, `address`, `email`, `orders` (raw array, detail response only) |
-| `Staff` | `id`, `name`, `email`, `phone` |
+| `Staff` | `id` (from `pk`), `name`, `email`, `phone`, `role`, `active` |
 | `StatusEvent` | `orderIds`, `event` (`EventStatus`), `timestamp`, `status`; methods `getOrderStatus()`, `isBulk()` |
 
 Request DTOs:

@@ -44,3 +44,19 @@ it('returns a paginated staff list', function () {
 
     expect($query)->toEqual(['q' => 'ram', 'page' => '2', 'page_size' => '10']);
 });
+
+it('maps the pk field the api actually returns for staff', function () {
+    $ncm = ncmMock([
+        new Response(200, [], json_encode([
+            'results' => [
+                ['pk' => 8, 'name' => 'Deepak Staff', 'phone' => '9877777777', 'role' => 'Staff', 'email' => 'deepak@example.com', 'status' => false],
+            ],
+        ], JSON_THROW_ON_ERROR)),
+    ]);
+
+    $staff = $ncm->getStaffs()->first();
+
+    expect($staff?->id)->toBe(8)
+        ->and($staff?->role)->toBe('Staff')
+        ->and($staff?->active)->toBeFalse();
+});

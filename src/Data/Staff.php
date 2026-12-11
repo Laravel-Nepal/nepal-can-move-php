@@ -6,10 +6,13 @@ namespace LaravelNepal\NCM\Data;
 
 /**
  * @phpstan-type StaffData array{
- *     id: int,
+ *     pk?: int,
+ *     id?: int,
  *     name: string,
  *     email?: string|null,
- *     phone?: string|null
+ *     phone?: string|null,
+ *     role?: string|null,
+ *     status?: bool|null
  * }
  *
  * @template-extends BaseData<StaffData>
@@ -36,11 +39,23 @@ final class Staff extends BaseData
      */
     public ?string $phone = null;
 
+    /**
+     * The role label of the staff member, as reported by the API.
+     */
+    public ?string $role = null;
+
+    /**
+     * Whether the staff member is active, as reported by the API.
+     */
+    public ?bool $active = null;
+
     protected function fromResponse(array $response): void
     {
-        $this->id = $response['id'];
+        $this->id = (int) ($response['pk'] ?? $response['id'] ?? 0);
         $this->name = $response['name'];
         $this->email = $response['email'] ?? null;
         $this->phone = $response['phone'] ?? null;
+        $this->role = $response['role'] ?? null;
+        $this->active = $response['status'] ?? null;
     }
 }

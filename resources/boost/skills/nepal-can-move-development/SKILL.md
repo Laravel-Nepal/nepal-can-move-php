@@ -30,7 +30,7 @@ You are working in a Laravel application (10.x, 11.x or 12.x, PHP 8.2+) that int
 - Order status values are enum cases in `src/Enums/OrderStatus.php`. Compare with `===` against the enum, not against strings.
 - Respect API limits: 1,000 order creations and 20,000 order views per day. Never poll status in a tight loop or per row of a table.
 - `getOrdersStatuses()` accepts a batch of IDs and silently drops IDs the API reports in `errors`. Do not assume the result is index-aligned with the input; key it by `orderId`.
-- `Comment::$id` is nullable because the API may omit `pk`. Do not assume a comment has a database ID.
+- `Comment::$id` comes from the `pk` field, which both comment endpoints return. Do not assume the ordering of `getOrdersComments()`; it is the API's latest-first list.
 - `Order::$codCharge` and `Order::$weight` are nullable and `$active` may be null; the detail endpoint does not always return them.
 - Paginated vendor lists (`getStaffs`, `getCustomers`) take `page` / `pageSize` and return only the results collection. Pagination counters are not exposed, so advance pages explicitly and stop when a page comes back empty.
 - `Pickup` support tickets require the handling `branch`, and it must be one of `getAssignedBranches()`. Other ticket types must omit it.

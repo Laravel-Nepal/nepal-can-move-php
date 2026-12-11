@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @phpstan-type CommentData array{
- *     pk?: int,
+ *     pk: int,
  *     orderid: int,
  *     comments: string,
  *     addedBy: string,
@@ -20,9 +20,9 @@ use Illuminate\Support\Carbon;
 final class Comment extends BaseData
 {
     /**
-     * The unique ID of the comment, if the API provides one.
+     * The unique ID of the comment.
      */
-    public ?int $id = null;
+    public int $id;
 
     public int $orderid;
 
@@ -34,7 +34,7 @@ final class Comment extends BaseData
 
     protected function fromResponse(array $response): void
     {
-        $this->id = isset($response['pk']) ? (int) $response['pk'] : null;
+        $this->id = (int) $response['pk'];
         $this->orderid = $response['orderid'];
         $this->comments = $response['comments'];
         $this->addedBy = $response['addedBy'];

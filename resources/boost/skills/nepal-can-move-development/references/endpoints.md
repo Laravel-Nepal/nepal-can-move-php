@@ -50,13 +50,15 @@ Bulk status response:
 | `getStaffs(?string $query, int $page, int $pageSize)` | `GET /v2/vendor/staffs` | `Collection<int, Staff>` |
 | `getCustomers(?string $name, ?string $phone, int $page, int $pageSize)` | `GET /v2/vendor/customers` | `Collection<int, Customer>` |
 | `getCustomerDetail(int $id)` | `GET /v2/vendor/customers/{id}/detail` | `Customer` with `orders` |
-| `getCustomerRatings(string $phone)` | `GET /v2/vendor/ratings?phone=` | `array{phone, total_orders, total_delivered, total_returned}` |
+| `getCustomerRatings(string $phone)` | `GET /v2/vendor/ratings?phone=` | `array{phone, total_orders, total_delivered, total_returned, last_update}` |
+
+Live responses use `pk` for staff IDs (not the `id` the documentation shows), and staff rows also carry `role` and `status`; the DTO maps `id`, `role` and `active`. Customers and staff both accept `page` / `page_size` and return only `results`.
 
 ## Tickets
 
 | Helper | Endpoint | Returns |
 | --- | --- | --- |
-| `createSupportTicket(TicketType, string $message, ?string $branch)` | `POST /v2/vendor/ticket/create` | `bool` |
+| `createSupportTicket(TicketType, string $message, ?string $branch)` | `POST /v2/vendor/ticket/create/new` | `bool` |
 | `createCODTransferTicket($bankName, $accountHolderName, $accountNumber)` | `POST /v2/vendor/ticket/cod/create` | `int` ticket ID |
 | `closeTicket(int $id)` | `POST /v2/vendor/ticket/close/{id}` | `bool` |
 | `getTicketDetail(int $id)` | `GET /v1/tickets/{id}/detail` | `array<string, mixed>` |
@@ -64,7 +66,7 @@ Bulk status response:
 
 `branch` is required for `TicketType::Pickup` and must be one of `getAssignedBranches()`. `respondToTicket()` is vendor visible and reopens a closed ticket.
 
-The 2026-05-27 documentation lists the ticket creation path as `/v2/vendor/ticket/create/new`, while the SDK posts to `/v2/vendor/ticket/create`. Confirm against the target environment before changing it.
+Both ticket creation paths answer on demo and return different bodies: `/v2/vendor/ticket/create/new` returns `201 {"message":"Ticket created","ticket":1333}`, the legacy `/v2/vendor/ticket/create` returns `200 {"message":"Ticket successfully created","ticketid":1334}`. The SDK posts to `/new`; only the boolean result is exposed.
 
 ## Webhooks
 

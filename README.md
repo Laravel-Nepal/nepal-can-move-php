@@ -169,8 +169,6 @@ $order->addComment('Customer requested evening delivery.');
 $comments = $order->comments();
 ```
 
-`Comment::$id` is `null` when the API does not return a `pk` for the comment.
-
 #### Labels
 
 ```php
@@ -344,7 +342,7 @@ Aligned with the NCM API documentation dated 2026-05-27.
 | `redirectOrder()` | `POST /v2/vendor/order/redirect` |
 | `getOrderLabel()` | `GET /v2/vendor/order/label/{order_id}` |
 | `getOrderLabels()` | `POST /v2/vendor/order/label/` |
-| `createSupportTicket()` | `POST /v2/vendor/ticket/create` |
+| `createSupportTicket()` | `POST /v2/vendor/ticket/create/new` |
 | `createCODTransferTicket()` | `POST /v2/vendor/ticket/cod/create` |
 | `closeTicket()` | `POST /v2/vendor/ticket/close/{id}` |
 | `getTicketDetail()` | `GET /v1/tickets/{id}/detail` |

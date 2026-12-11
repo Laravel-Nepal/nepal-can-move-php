@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 use GuzzleHttp\Psr7\Response;
 
+it('returns an empty collection when the order has no comments', function () {
+    $ncm = ncmMock([
+        new Response(200, [], json_encode(['detail' => 'No comments found.'], JSON_THROW_ON_ERROR)),
+    ]);
+
+    expect($ncm->getOrderComments(5527))->toBeEmpty();
+});
+
 it('parses comments from the documented payload', function () {
     $ncm = ncmMock([
         new Response(200, [], json_encode([

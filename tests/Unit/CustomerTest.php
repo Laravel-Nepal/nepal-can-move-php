@@ -63,6 +63,7 @@ it('returns delivery rating stats for a phone number', function () {
             'total_orders' => 18,
             'total_delivered' => 15,
             'total_returned' => 3,
+            'last_update' => null,
         ], JSON_THROW_ON_ERROR)),
     ], $mock);
 
@@ -75,5 +76,6 @@ it('returns delivery rating stats for a phone number', function () {
         'total_orders' => 18,
         'total_delivered' => 15,
         'total_returned' => 3,
+        'last_update' => null,
     ])->and($query)->toBe(['phone' => '9841234567']);
 });

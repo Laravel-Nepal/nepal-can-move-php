@@ -9,7 +9,7 @@ namespace LaravelNepal\NCM\Data;
  *      pk: int,
  *      code: string,
  *      name: string,
- *      geocode: string,
+ *      geocode: string|null,
  *      address: string,
  *      surcharge: string,
  *      phone: string,
@@ -93,11 +93,7 @@ final class Branch extends BaseData
         $this->id = $response['pk'];
         $this->code = $response['code'];
         $this->name = $response['name'];
-        [$latitude, $longitude] = $response['geocode'] ? array_map(trim(...), explode(',', $response['geocode'])) : [null, null];
-        $this->coordinates = [
-            'latitude' => $latitude ? (float) trim($latitude) : 0.0,
-            'longitude' => $longitude ? (float) trim($longitude) : 0.0,
-        ];
+        $this->coordinates = $this->parseCoordinates($response['geocode']);
         $this->address = $response['address'];
         $this->surcharge = (float) $response['surcharge'];
         $this->phone = $response['phone'];
@@ -106,5 +102,38 @@ final class Branch extends BaseData
         $this->areasCovered = isset($response['areas_covered']) ? array_map(trim(...), explode(',', $response['areas_covered'])) : [];
         $this->provinceName = $response['province_name'];
         $this->districtName = $response['district_name'];
+    }
+
+    /**
+     * @return array{latitude: float, longitude: float}
+     */
+    private function parseCoordinates(?string $geocode): array
+    {
+        $geocode = preg_replace('/^\s+|\s+$/u', '', $geocode ?? '') ?? '';
+
+        if ($geocode === '') {
+            return ['latitude' => 0.0, 'longitude' => 0.0];
+        }
+
+        if (str_contains($geocode, ',')) {
+            [$latitude, $longitude] = array_map(trim(...), explode(',', $geocode, 2));
+
+            return [
+                'latitude' => (float) $latitude,
+                'longitude' => (float) $longitude,
+            ];
+        }
+
+        if (preg_match('/^(\d+(?:\.\d+)?)°\s*(\d+(?:\.\d+)?)\'\s*(\d+(?:\.\d+)?)"\s*([NS])\s+(\d+(?:\.\d+)?)°\s*(\d+(?:\.\d+)?)\'\s*(\d+(?:\.\d+)?)"\s*([EW])$/i', $geocode, $matches) === 1) {
+            $latitude = (float) $matches[1] + (float) $matches[2] / 60 + (float) $matches[3] / 3600;
+            $longitude = (float) $matches[5] + (float) $matches[6] / 60 + (float) $matches[7] / 3600;
+
+            return [
+                'latitude' => in_array($matches[4], ['S', 's'], true) ? -$latitude : $latitude,
+                'longitude' => in_array($matches[8], ['W', 'w'], true) ? -$longitude : $longitude,
+            ];
+        }
+
+        return ['latitude' => 0.0, 'longitude' => 0.0];
     }
 }
